@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from argparse import Action, ArgumentParser, _AppendAction
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -16,6 +17,14 @@ if TYPE_CHECKING:
     from toil.job import AcceleratorRequirement
 
 logger = logging.getLogger(__name__)
+
+
+def parse_environment_name(name: str) -> str:
+    """Validate an environment variable name."""
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+        raise ValueError(f"Invalid environment variable name: {name!r}")
+    return name
+
 
 # aim to pack autoscaling jobs within a 30 minute block before provisioning a new node
 defaultTargetTime = 1800
@@ -1124,6 +1133,16 @@ def add_base_toil_options(
         "will try to emulate the leader's environment before running a job, except for "
         "some variables known to vary across systems.  Using this option, a variable can "
         "be injected into the worker process itself before it is started.",
+    )
+    misc_options.add_argument(
+        "--excludeLeaderEnv",
+        dest="excludeLeaderEnv",
+        metavar="NAME",
+        action="append",
+        type=parse_environment_name,
+        default=None,
+        help="Do not restore the named leader environment variable in workers. "
+        "Existing worker values are retained. May be specified multiple times.",
     )
     misc_options.add_argument(
         "--servicePollingInterval",
