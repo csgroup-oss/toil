@@ -400,6 +400,7 @@ def workerScript(
         "XDG_DATA_DIRS",
         "DBUS_SESSION_BUS_ADDRESS",
     }
+    env_reject.update(getattr(config, "excludeLeaderEnv", None) or [])
     for k, v in environment.items():
         if k == "PATH":
             # Handle path specially. Sometimes e.g. leader may not include

@@ -288,6 +288,7 @@ class Config:
 
     # Misc
     environment: dict[str, str]
+    excludeLeaderEnv: list[str] | None
     disableChaining: bool
     disableJobStoreChecksumVerification: bool
     sseKey: str | None
@@ -489,6 +490,7 @@ class Config:
 
         # Misc
         set_option("environment")
+        set_option("excludeLeaderEnv")
 
         set_option("disableChaining")
         set_option("disableJobStoreChecksumVerification")
